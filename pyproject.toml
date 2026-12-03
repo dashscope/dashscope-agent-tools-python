@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dashscope-agent-tools"
+version = "0.1.0"
+description = "DashScope/Bailian capabilities (embeddings, rerank, image, speech TTS/ASR, video) as MCP tools for agent hosts, built on the official dashscope SDK"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "DashScope" }]
+keywords = ["dashscope", "bailian", "mcp", "model-context-protocol", "claude-code", "agent-tools", "embeddings", "rerank", "image-generation", "tts", "asr", "video-generation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "dashscope>=2.1.4,<3",
+    "mcp>=1.2.0,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+dashscope-agent-tools = "dashscope_agent_tools.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dashscope_agent_tools"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

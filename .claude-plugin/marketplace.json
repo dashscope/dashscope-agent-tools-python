@@ -1,0 +1,11 @@
+{
+  "name": "dashscope-agent-tools",
+  "owner": { "name": "DashScope" },
+  "plugins": [
+    {
+      "name": "dashscope",
+      "source": "./plugin",
+      "description": "DashScope/Bailian embeddings, rerank, image, speech (TTS/ASR), and video generation as MCP tools, built on the official dashscope SDK"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "dashscope",
+  "displayName": "DashScope Agent Tools",
+  "version": "0.1.0",
+  "description": "DashScope/Bailian embeddings, rerank, image, speech (TTS/ASR), and video generation as MCP tools, built on the official dashscope SDK",
+  "author": { "name": "DashScope" },
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "DashScope API Key",
+      "description": "Bailian API key (https://bailian.console.aliyun.com/ -> API-KEY). Stored masked and injected into the MCP server.",
+      "sensitive": true
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "dashscope": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/../.venv/bin/dashscope-agent-tools",
+      "env": {
+        "DASHSCOPE_API_KEY": "${user_config.api_key}",
+        "DASHSCOPE_ENTRYPOINT": "claude-code"
+      }
+    }
+  }
+}

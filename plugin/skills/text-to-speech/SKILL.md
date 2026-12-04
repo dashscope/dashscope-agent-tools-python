@@ -22,8 +22,8 @@ into a spoken audio clip.
 
 ## Errors
 
-- Missing/rejected key: tell the user to run `/plugin configure dashscope`
-  and set their API key.
+- Missing/rejected key: ensure `DASHSCOPE_API_KEY` is set in the MCP server
+  environment (Claude Code: `/plugin configure dashscope`).
 - "no audio" returned: the text may be empty or the voice/model rejected it;
   check the text and try the default voice.
 - Throttling: wait briefly and retry.

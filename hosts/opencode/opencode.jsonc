@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      // Same published package as the Claude Code plugin. Requires uv/uvx.
+      "dashscope": {
+        "type": "local",
+        "command": ["uvx", "dashscope-agent-tools"],
+        "environment": {
+          // Pulled from your shell env — never hardcode the key here.
+          "DASHSCOPE_API_KEY": "{env:DASHSCOPE_API_KEY}",
+          // Attribution host segment -> x-dashscope-integration: python-plugin/<ver>/opencode
+          "DASHSCOPE_ENTRYPOINT": "opencode"
+        },
+        // Server speaks classic MCP initialize (mcp 1.x); skip the 2026-07-28 probe.
+        "protocol": "legacy"
+      }
+    }
+  },
+  // Optional guidance skills — the same host-agnostic files the Claude Code
+  // plugin ships. Relative paths resolve from the OpenCode working directory:
+  // run from this repo root, use an absolute/~/ path, or copy plugin/skills/*
+  // into your project's .opencode/skills/.
+  "skills": ["./plugin/skills"]
+}

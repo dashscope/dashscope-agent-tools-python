@@ -23,8 +23,8 @@ file(s) into text.
 
 ## Errors
 
-- Missing/rejected key: tell the user to run `/plugin configure dashscope`
-  and set their API key.
+- Missing/rejected key: ensure `DASHSCOPE_API_KEY` is set in the MCP server
+  environment (Claude Code: `/plugin configure dashscope`).
 - Task `FAILED`: the URL may be unreachable or the audio format unsupported;
   ask the user to confirm the URL is public and the file is valid audio.
 - Throttling: wait briefly and retry.

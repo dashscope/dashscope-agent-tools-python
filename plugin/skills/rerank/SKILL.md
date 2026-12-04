@@ -28,4 +28,5 @@ semantic-search skill instead.
 
 ## Errors
 
-Missing/rejected key → `/plugin configure dashscope`. Throttling → retry.
+Missing/rejected key → set `DASHSCOPE_API_KEY` in the server env (Claude Code:
+`/plugin configure dashscope`). Throttling → retry.

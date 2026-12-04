@@ -1,11 +1,13 @@
 # dashscope-agent-tools
 
 DashScope / 阿里云百炼 capabilities as **MCP tools** for agent hosts (Claude Code,
-Codex, and any MCP-capable harness). Every tool is a thin delegation to the
-**official [dashscope](https://github.com/aliyun/dashscope-sdk-python) Python
+OpenCode, Codex, and any MCP-capable harness). Every tool is a thin delegation to
+the **official [dashscope](https://github.com/aliyun/dashscope-sdk-python) Python
 SDK** — HTTP, signing, retries, and async-task polling all live in the SDK.
 
-> Status: local development, **not yet published** to PyPI or any marketplace.
+> Status: published on PyPI as
+> [`dashscope-agent-tools`](https://pypi.org/project/dashscope-agent-tools/)
+> (0.1.0). Ships a Claude Code plugin and an OpenCode MCP config.
 
 ## v1 capabilities
 
@@ -31,19 +33,52 @@ per-file `transcription_url` (a JSON document); fetch it for the recognized text
 The server reads `DASHSCOPE_API_KEY` from its environment. Get a key at the
 [Bailian console](https://bailian.console.aliyun.com/) (API-KEY page).
 
-## Install in Claude Code (after publish)
+## Install in Claude Code
 
 Two commands, then enter your API key in the install dialog (stored masked in
 secure storage, injected into the MCP server env):
 
 ```bash
-claude plugin marketplace add <owner>/dashscope-agent-tools-python
+claude plugin marketplace add dashscope/dashscope-agent-tools-python
 claude plugin install dashscope@dashscope-agent-tools
 ```
 
 The plugin (`plugin/`) ships Skills that tell Claude when to use each tool
 (image generation, semantic search, reranking, text-to-speech, transcription,
 video generation) plus the MCP server config.
+
+## Install in OpenCode
+
+OpenCode reuses the same published package via an MCP config (not a native
+plugin). Merge `mcp.servers.dashscope` from
+[`hosts/opencode/opencode.jsonc`](hosts/opencode/opencode.jsonc) into your project
+or global `~/.config/opencode/opencode.jsonc`:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "dashscope": {
+        "type": "local",
+        "command": ["uvx", "dashscope-agent-tools"],
+        "environment": {
+          "DASHSCOPE_API_KEY": "{env:DASHSCOPE_API_KEY}",
+          "DASHSCOPE_ENTRYPOINT": "opencode"
+        },
+        "protocol": "legacy"
+      }
+    }
+  }
+}
+```
+
+`export DASHSCOPE_API_KEY=...` in your shell — `{env:...}` pulls it in (OpenCode
+does not expand `$NAME`). `protocol: "legacy"` skips the `2026-07-28` probe for
+our mcp 1.x server. Verify with `opencode mcp list`; tools appear as
+`dashscope_<tool>`. The six host-agnostic skills in `plugin/skills/` can be added
+via the config `skills` array or copied into `.opencode/skills/`. See
+[`hosts/opencode/README.md`](hosts/opencode/README.md) for details.
 
 ## Other MCP hosts
 
@@ -82,6 +117,11 @@ uv pip install -p .venv/bin/python -e ".[dev]"
 .venv/bin/python tests/smoke_real.py  # real API smoke (needs DASHSCOPE_API_KEY)
 # video render is billed and opt-in: DASHSCOPE_SMOKE_VIDEO=1 .venv/bin/python tests/smoke_real.py
 .venv/bin/python tests/plugin_structure_check.py  # plugin structure (no claude CLI needed)
+.venv/bin/python tests/opencode_structure_check.py  # OpenCode config (no opencode CLI needed)
+.venv/bin/python tests/mcp_stdio_check.py           # drive the server over MCP stdio
+# prove the published uvx command form with OpenCode attribution:
+DAT_MCP_SERVER=uvx DAT_MCP_ARGS=dashscope-agent-tools DASHSCOPE_ENTRYPOINT=opencode \
+  .venv/bin/python tests/mcp_stdio_check.py
 claude plugin validate ./plugin
 claude --plugin-dir ./plugin        # load the plugin for one session
 ```
@@ -94,6 +134,7 @@ repo venv binary (`.venv/bin/dashscope-agent-tools`) instead of `uvx`.
 ```
 src/dashscope_agent_tools/   # tools.py (SDK delegation), server.py (MCP), errors.py
 plugin/                      # Claude Code plugin: manifest, skills, .mcp.json
+hosts/opencode/              # OpenCode MCP config + README (reuses plugin/skills)
 .claude-plugin/marketplace.json
-tests/                       # offline mock tests + real-API smoke
+tests/                       # offline mock tests + real-API smoke + structure checks
 ```

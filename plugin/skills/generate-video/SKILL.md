@@ -31,8 +31,8 @@ Video renders easily exceed a host tool-call timeout. Prefer fire-and-forget:
 
 ## Errors
 
-- Missing/rejected key: tell the user to run `/plugin configure dashscope`
-  and set their API key.
+- Missing/rejected key: ensure `DASHSCOPE_API_KEY` is set in the MCP server
+  environment (Claude Code: `/plugin configure dashscope`).
 - Content moderation block: ask the user to rephrase the prompt.
 - Throttling: wait briefly and retry.
 - Timeout on the blocking call: switch to `submit_video_task` + polling.

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dashscope",
+  "version": "0.1.0",
+  "description": "DashScope/Bailian embeddings, rerank, image, speech (TTS/ASR), and video generation as MCP tools, built on the official dashscope SDK",
+  "author": { "name": "DashScope" },
+  "homepage": "https://pypi.org/project/dashscope-agent-tools/",
+  "repository": "https://github.com/dashscope/dashscope-agent-tools-python",
+  "license": "Apache-2.0",
+  "keywords": ["dashscope", "bailian", "mcp", "embeddings", "rerank", "image", "tts", "asr", "video"]
+}

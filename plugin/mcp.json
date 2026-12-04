@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "dashscope": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["dashscope-agent-tools"],
+      "env": {
+        "DASHSCOPE_ENTRYPOINT": "copilot"
+      }
+    }
+  }
+}

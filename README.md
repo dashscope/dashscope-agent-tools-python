@@ -1,13 +1,14 @@
 # dashscope-agent-tools
 
 DashScope / 阿里云百炼 capabilities as **MCP tools** for agent hosts (Claude Code,
-OpenCode, Codex, and any MCP-capable harness). Every tool is a thin delegation to
-the **official [dashscope](https://github.com/aliyun/dashscope-sdk-python) Python
-SDK** — HTTP, signing, retries, and async-task polling all live in the SDK.
+OpenCode, GitHub Copilot, Codex, and any MCP-capable harness). Every tool is a thin
+delegation to the **official [dashscope](https://github.com/aliyun/dashscope-sdk-python)
+Python SDK** — HTTP, signing, retries, and async-task polling all live in the SDK.
 
 > Status: published on PyPI as
 > [`dashscope-agent-tools`](https://pypi.org/project/dashscope-agent-tools/)
-> (0.1.0). Ships a Claude Code plugin and an OpenCode MCP config.
+> (0.1.0). Ships a Claude Code plugin, an OpenCode MCP config, and an
+> [Agent Plugins 1.0](https://agent-plugins.org/) package for GitHub Copilot.
 
 ## v1 capabilities
 
@@ -80,6 +81,31 @@ our mcp 1.x server. Verify with `opencode mcp list`; tools appear as
 via the config `skills` array or copied into `.opencode/skills/`. See
 [`hosts/opencode/README.md`](hosts/opencode/README.md) for details.
 
+## Install in GitHub Copilot (VS Code + CLI)
+
+The `plugin/` directory is also an **[Agent Plugins 1.0](https://agent-plugins.org/)**
+package (root `plugin.json` + `mcp.json` + the same `skills/`), the portable
+standard Copilot in VS Code, Copilot CLI, and the Copilot app all read. It
+coexists with the Claude format — Copilot loads `mcp.json` (`uvx
+dashscope-agent-tools`, `DASHSCOPE_ENTRYPOINT=copilot`), Claude Code keeps
+`.claude-plugin/` + `.mcp.json`.
+
+Copilot CLI (the `.claude-plugin/marketplace.json` catalog is discovered here too):
+
+```bash
+copilot plugin marketplace add dashscope/dashscope-agent-tools-python
+copilot plugin install dashscope@dashscope-agent-tools
+# or directly: copilot plugin install dashscope/dashscope-agent-tools-python:plugin
+```
+
+VS Code: enable `chat.plugins.enabled`, add the marketplace to
+`chat.plugins.marketplaces`, then install `dashscope` from **Customizations →
+Plugins**; or register a local checkout via `chat.pluginLocations`.
+
+Agent Plugins 1.0 has no portable credential field, so `export DASHSCOPE_API_KEY`
+in the shell that launches Copilot — the bundled server inherits it (auth is
+client-managed). See [`hosts/copilot/README.md`](hosts/copilot/README.md).
+
 ## Other MCP hosts
 
 The package is a plain stdio MCP server — no Claude-specific code. Generic
@@ -118,8 +144,9 @@ uv pip install -p .venv/bin/python -e ".[dev]"
 # video render is billed and opt-in: DASHSCOPE_SMOKE_VIDEO=1 .venv/bin/python tests/smoke_real.py
 .venv/bin/python tests/plugin_structure_check.py  # plugin structure (no claude CLI needed)
 .venv/bin/python tests/opencode_structure_check.py  # OpenCode config (no opencode CLI needed)
+.venv/bin/python tests/copilot_structure_check.py   # Agent Plugins package (no copilot CLI needed)
 .venv/bin/python tests/mcp_stdio_check.py           # drive the server over MCP stdio
-# prove the published uvx command form with OpenCode attribution:
+# prove the published uvx command form with a host's attribution, e.g.:
 DAT_MCP_SERVER=uvx DAT_MCP_ARGS=dashscope-agent-tools DASHSCOPE_ENTRYPOINT=opencode \
   .venv/bin/python tests/mcp_stdio_check.py
 claude plugin validate ./plugin
@@ -133,8 +160,10 @@ repo venv binary (`.venv/bin/dashscope-agent-tools`) instead of `uvx`.
 
 ```
 src/dashscope_agent_tools/   # tools.py (SDK delegation), server.py (MCP), errors.py
-plugin/                      # Claude Code plugin: manifest, skills, .mcp.json
+plugin/                      # dual-format: Claude (.claude-plugin/, .mcp.json)
+                             #   + Agent Plugins 1.0 (plugin.json, mcp.json); shared skills/
 hosts/opencode/              # OpenCode MCP config + README (reuses plugin/skills)
+hosts/copilot/               # Copilot VS Code/CLI install guide (Agent Plugins package)
 .claude-plugin/marketplace.json
 tests/                       # offline mock tests + real-API smoke + structure checks
 ```
